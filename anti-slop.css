@@ -1,0 +1,643 @@
+/* Anti-slop ports — vanilla CSS/JS adaptations of free effects from
+   bencho.dev, beui.dev, libraries.dev, untitledui.com/react, kibo-ui.com,
+   tailark.com and lightswind.com (free tiers only). No framework, no extra
+   WebGL, no CDN scripts. All motion honours prefers-reduced-motion. */
+
+:root {
+  --slop-orange: #ff4d29;
+  --slop-orange-soft: #ff8c23;
+  --slop-peach: #ffb69a;
+}
+
+/* ------------------------------------------------------------------ */
+/* 1. Hero status badge (beui AnimatedBadge) + gooey blobs            */
+/*    (libraries.dev liquid-gooey, SVG-filter merge)                  */
+/* ------------------------------------------------------------------ */
+.hero-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  margin: 0 0 18px;
+  padding: 7px 14px 7px 11px;
+  border: 1px solid #ff8c2340;
+  border-radius: 999px;
+  background: #1b1513cc;
+  color: #ffe3d6;
+  font: 500 0.78rem/1.3 var(--mono);
+  letter-spacing: 0.02em;
+  isolation: isolate;
+}
+.hero-badge-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--slop-orange);
+  box-shadow: 0 0 0 0 #ff4d2966;
+  animation: badge-pulse 2.4s ease-out infinite;
+}
+@keyframes badge-pulse {
+  0% { box-shadow: 0 0 0 0 #ff4d2980; }
+  70% { box-shadow: 0 0 0 9px #ff4d2900; }
+  100% { box-shadow: 0 0 0 0 #ff4d2900; }
+}
+.hero-badge .gooey {
+  position: absolute;
+  inset: -2px -4px;
+  z-index: -1;
+  filter: url(#goo);
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: 999px;
+}
+.hero-badge .gooey i:nth-child(1) { width: 22px; height: 22px; left: 26%; top: 12%; animation: goo-drift-a 9s ease-in-out infinite alternate; }
+.hero-badge .gooey i:nth-child(2) { width: 15px; height: 15px; left: 58%; top: 48%; animation: goo-drift-b 11s ease-in-out infinite alternate; }
+.hero-badge .gooey i:nth-child(3) { width: 11px; height: 11px; left: 84%; top: 8%; animation: goo-drift-c 8s ease-in-out infinite alternate; }
+.gooey i {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff8c23cc, #ff4d2999 55%, #ff4d2900 75%);
+}
+.gooey i:nth-child(1) { width: 34px; height: 34px; left: 6%; top: 22%; animation: goo-drift-a 9s ease-in-out infinite alternate; }
+.gooey i:nth-child(2) { width: 22px; height: 22px; left: 52%; top: 48%; animation: goo-drift-b 11s ease-in-out infinite alternate; }
+.gooey i:nth-child(3) { width: 16px; height: 16px; left: 78%; top: 8%; animation: goo-drift-c 8s ease-in-out infinite alternate; }
+@keyframes goo-drift-a { from { transform: translate(0, 0) scale(1); } to { transform: translate(16px, -9px) scale(1.25); } }
+@keyframes goo-drift-b { from { transform: translate(0, 0) scale(1.1); } to { transform: translate(-14px, 8px) scale(0.85); } }
+@keyframes goo-drift-c { from { transform: translate(0, 0) scale(0.9); } to { transform: translate(-9px, -7px) scale(1.3); } }
+
+/* ------------------------------------------------------------------ */
+/* 2. Services marquee (beui Marquee) — real service names only       */
+/* ------------------------------------------------------------------ */
+.service-marquee {
+  overflow: hidden;
+  border-block: 1px solid var(--line);
+  background: var(--raised);
+  padding: 13px 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.service-marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 0;
+  animation: marquee-scroll 36s linear infinite;
+}
+.service-marquee:hover .service-marquee-track { animation-play-state: paused; }
+.service-marquee-track span {
+  display: inline-flex;
+  align-items: center;
+  gap: 22px;
+  padding-right: 22px;
+  color: var(--soft);
+  font: 500 0.82rem/1.4 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.service-marquee-track span::after {
+  content: '✦';
+  color: var(--slop-orange);
+  font-size: 0.7em;
+}
+@keyframes marquee-scroll { to { transform: translateX(-50%); } }
+
+/* ------------------------------------------------------------------ */
+/* 3. Glowing capability cards (lightswind Glowing Cards) + pills     */
+/*    (kibo-ui Pill tags)                                             */
+/* ------------------------------------------------------------------ */
+.capability-link { position: relative; }
+.capability-link::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms var(--ease-out);
+  background:
+    radial-gradient(260px circle at var(--gx, 50%) var(--gy, 0%), #ff6b1338, transparent 68%);
+}
+.capability-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 220ms var(--ease-out);
+  padding: 1px;
+  background: radial-gradient(190px circle at var(--gx, 50%) var(--gy, 0%), #ff8c23cc, transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+@media (hover: hover) and (pointer: fine) {
+  .capability-link:hover::before,
+  .capability-link:hover::after { opacity: 1; }
+}
+.capability-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.capability-tags li {
+  padding: 4px 10px;
+  border: 1px solid #ffffff2b;
+  border-radius: 999px;
+  background: #ffffff08;
+  color: #f3e9e5;
+  font: 500 0.72rem/1.3 var(--mono);
+  letter-spacing: 0.03em;
+  transition: transform 160ms var(--ease-out), border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .capability-tags li:hover {
+    transform: translateY(-2px);
+    border-color: #ff8c2380;
+    background: #ff6b1326;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 4. Process scroll timeline (lightswind Scroll Timeline)            */
+/*    Keeps the existing Scope / Build / Launch switcher working.     */
+/* ------------------------------------------------------------------ */
+.studio-process { --tp: 0%; }
+.studio-process ol {
+  position: relative;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding-left: 34px;
+}
+.studio-process ol::before,
+.studio-process ol::after {
+  content: '';
+  position: absolute;
+  left: 9px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  border-radius: 2px;
+}
+.studio-process ol::before { background: #ffffff1f; }
+.studio-process ol::after {
+  background: linear-gradient(#ff8c23, var(--slop-orange));
+  height: var(--tp);
+  bottom: auto;
+  transition: height 450ms var(--ease-spring);
+}
+.studio-process li { position: relative; counter-increment: step; }
+.studio-process li::before {
+  content: '0' counter(step);
+  position: absolute;
+  left: -34px;
+  top: 50%;
+  z-index: 1;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid #ffffff2e;
+  background: var(--ground);
+  color: var(--soft);
+  font: 500 0.6rem/1 var(--mono);
+  transition: background-color 240ms var(--ease-out), color 240ms var(--ease-out), border-color 240ms var(--ease-out);
+}
+.studio-process li:has(button[aria-pressed='true'])::before {
+  border-color: var(--slop-orange);
+  background: var(--slop-orange);
+  color: var(--dark);
+}
+.studio-process button { width: 100%; justify-content: flex-start; text-align: left; }
+
+/* ------------------------------------------------------------------ */
+/* 5. Border beam on the featured Business plan (libraries.dev)       */
+/* ------------------------------------------------------------------ */
+@property --beam-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+.plan--beam { position: relative; }
+.plan--beam::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: 2px;
+  padding: 1.5px;
+  background: conic-gradient(from var(--beam-angle),
+    transparent 0%, transparent 68%,
+    #ff8c23 82%, #ffd9c7 88%, #ff4d29 94%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: beam-spin 4.5s linear infinite;
+}
+@keyframes beam-spin { to { --beam-angle: 360deg; } }
+
+/* ------------------------------------------------------------------ */
+/* 6. Shine sweep on primary buttons (lightswind Shine Button)        */
+/* ------------------------------------------------------------------ */
+.button--orange { position: relative; overflow: hidden; isolation: isolate; }
+.button--orange::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: -70%;
+  z-index: 1;
+  width: 42%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, #ffffff59, transparent);
+  transform: skewX(-20deg);
+  animation: button-shine 3.6s ease-in-out infinite;
+}
+@keyframes button-shine {
+  0%, 58% { left: -70%; }
+  82%, 100% { left: 150%; }
+}
+
+/* ------------------------------------------------------------------ */
+/* 7. Before / after grading slider (beui BeforeAfterSlider,          */
+/*    kibo-ui Comparison) — Oakridge concept, same artwork both sides */
+/* ------------------------------------------------------------------ */
+.grade-compare { margin-top: clamp(22px, 3vw, 38px); grid-column: 1 / -1; max-width: 860px; }
+.grade-compare-stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: clamp(14px, 1.4vw, 22px);
+  background: #1b1513;
+  touch-action: pan-y;
+  cursor: ew-resize;
+}
+.grade-compare-stage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.grade-compare-before {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  clip-path: inset(0 calc(100% - var(--split, 50%)) 0 0);
+}
+.grade-compare-before img {
+  width: 100%;
+  height: 100%;
+  filter: grayscale(1) brightness(0.92) contrast(0.94);
+}
+.grade-compare-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--split, 50%);
+  width: 2px;
+  margin-left: -1px;
+  background: #fff;
+  box-shadow: 0 0 12px #00000080;
+  pointer-events: none;
+}
+.grade-compare-divider::after {
+  content: '↔';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid #ffffff40;
+  background: #101113e6;
+  color: #fff;
+  font-size: 1rem;
+}
+.grade-compare-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+.grade-compare-stage:focus-within { outline: 2px solid var(--slop-orange); outline-offset: 3px; }
+.grade-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  color: var(--soft);
+  font: 500 0.76rem/1.4 var(--mono);
+}
+.grade-caption {
+  margin-top: 8px;
+  color: var(--soft);
+  font-size: 0.86rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* 8. "What happens next" checklist (bencho Checklist +               */
+/*    React Bits SpringCheck, vanilla)                                */
+/* ------------------------------------------------------------------ */
+.next-steps {
+  display: grid;
+  gap: 9px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.next-steps li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--ink);
+  font-size: 0.92rem;
+}
+.next-steps .check {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid #ff8c2366;
+  background: #ff6b1314;
+  color: var(--slop-orange-soft);
+}
+.next-steps .check path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  transition: stroke-dashoffset 420ms var(--ease-spring) 120ms;
+}
+.next-steps.in-view .check path { stroke-dashoffset: 0; }
+.next-steps.in-view li:nth-child(2) .check path { transition-delay: 260ms; }
+.next-steps.in-view li:nth-child(3) .check path { transition-delay: 400ms; }
+
+/* Thinking orb (libraries.dev Thinking Orbs, "breathing" state) */
+.thinking-orb {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  flex: none;
+  margin-right: 8px;
+  border-radius: 58% 42% 55% 45% / 45% 55% 42% 58%;
+  background: radial-gradient(circle at 35% 30%, #ffd9c7, var(--slop-orange) 55%, #7a2300);
+  filter: blur(0.4px);
+  vertical-align: -1px;
+  animation: orb-breathe 3.2s ease-in-out infinite;
+}
+@keyframes orb-breathe {
+  0%, 100% { transform: scale(1) rotate(0deg); border-radius: 58% 42% 55% 45% / 45% 55% 42% 58%; }
+  50% { transform: scale(1.22) rotate(24deg); border-radius: 45% 55% 42% 58% / 58% 42% 55% 45%; }
+}
+
+/* ------------------------------------------------------------------ */
+/* 9. Brief form — focus glow (untitledui) + sending beam             */
+/*    (libraries.dev Voice Glow, processing state)                    */
+/* ------------------------------------------------------------------ */
+.brief-step :is(input:not([type='checkbox']), select, textarea) {
+  transition: border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out), background-color 180ms var(--ease-out);
+}
+.brief-step :is(input:not([type='checkbox']), select, textarea):focus {
+  border-color: #ffbca7;
+  box-shadow: 0 0 0 3px #ff4d292e, 0 0 22px #ff4d291f;
+  background-color: #ffffff10;
+  outline: none;
+}
+.brief-form { position: relative; }
+.brief-form::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--slop-orange), #ffb199, var(--slop-orange), transparent);
+  background-size: 200% 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+.brief-form.is-sending::after {
+  opacity: 1;
+  animation: send-beam 0.9s linear infinite;
+}
+@keyframes send-beam {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+/* Copy-email button (beui CopyButton) + WhatsApp QR (kibo QRCode) */
+.copy-email {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  font: inherit;
+  font-size: 0.85rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  transition: color 160ms var(--ease-out);
+}
+.copy-email:hover { color: var(--ink); }
+.contact-details { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.whatsapp-qr {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: fit-content;
+  margin: 20px 0 0;
+  padding: 12px 16px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: #101113;
+}
+.whatsapp-qr .qr-code { width: 84px; height: 84px; flex: none; }
+.whatsapp-qr .qr-code svg { display: block; width: 100%; height: 100%; }
+.whatsapp-qr figcaption { font-size: 0.85rem; font-weight: 500; line-height: 1.4; }
+.whatsapp-qr figcaption span { display: block; color: #5c5c5c; font-size: 0.78rem; font-weight: 400; }
+
+/* ------------------------------------------------------------------ */
+/* 10. Interactive grid behind the contact section                    */
+/*     (lightswind Interactive Grid Background, 2D canvas)            */
+/* ------------------------------------------------------------------ */
+.contact { position: relative; }
+.contact-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.contact::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(#ffffff08 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff08 1px, transparent 1px);
+  background-size: 52px 52px;
+  -webkit-mask-image: radial-gradient(ellipse 90% 90% at 50% 40%, #000 30%, transparent 78%);
+  mask-image: radial-gradient(ellipse 90% 90% at 50% 40%, #000 30%, transparent 78%);
+}
+
+/* ------------------------------------------------------------------ */
+/* 11. Signal bars divider (lightswind Gradient Bars)                 */
+/* ------------------------------------------------------------------ */
+.signal-bars {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 44px;
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+  background: var(--ground);
+}
+.signal-bars i {
+  width: 3px;
+  height: 12px;
+  border-radius: 2px;
+  background: linear-gradient(#ff8c23, var(--slop-orange));
+  opacity: 0.75;
+  transform-origin: center;
+  animation: bar-pulse 1.15s ease-in-out infinite alternate;
+  animation-delay: var(--d, 0s);
+}
+@keyframes bar-pulse { from { transform: scaleY(0.45); } to { transform: scaleY(1.9); } }
+
+/* ------------------------------------------------------------------ */
+/* 12. FAQ bouncy icon (beui BouncyAccordion, spring easing)          */
+/* ------------------------------------------------------------------ */
+.questions summary .icon {
+  transition: transform 320ms var(--ease-spring);
+}
+.questions details[open] summary .icon {
+  animation: faq-pop 380ms var(--ease-spring);
+}
+@keyframes faq-pop {
+  0% { transform: rotate(0deg) scale(0.8); }
+  55% { transform: rotate(45deg) scale(1.18); }
+  100% { transform: rotate(45deg) scale(1); }
+}
+
+/* ------------------------------------------------------------------ */
+/* 13. Motion lab — labelled demos of the same effects                */
+/* ------------------------------------------------------------------ */
+.effects-lab { background: var(--raised); }
+.lab-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 1.6vw, 22px);
+  margin-top: clamp(24px, 3vw, 40px);
+}
+.lab-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  min-height: 148px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--ground);
+  overflow: hidden;
+}
+.lab-card h3 { font-size: 1.02rem; }
+.lab-card p { color: var(--soft); font-size: 0.86rem; line-height: 1.5; }
+.lab-card .lab-tag {
+  margin-top: auto;
+  color: #8d8885;
+  font: 500 0.7rem/1.4 var(--mono);
+}
+.lab-card.lab-glow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms var(--ease-out);
+  background: radial-gradient(220px circle at var(--gx, 50%) var(--gy, 50%), #ff6b1330, transparent 68%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .lab-card.lab-glow:hover::before { opacity: 1; }
+}
+.lab-card.lab-beam::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  border-radius: 14px;
+  padding: 1.5px;
+  background: conic-gradient(from var(--beam-angle),
+    transparent 0%, transparent 68%,
+    #ff8c23 82%, #ffd9c7 88%, #ff4d29 94%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: beam-spin 4.5s linear infinite;
+}
+.lab-amount { font-size: 1.7rem; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.lab-amount small { display: block; font: 500 0.7rem/1.4 var(--mono); letter-spacing: 0; color: var(--soft); }
+.lab-card .gooey { position: relative; width: 100%; height: 56px; filter: url(#goo); }
+.lab-card .gooey i:nth-child(1) { left: 8%; top: 10%; }
+.lab-card .gooey i:nth-child(2) { left: 48%; top: 42%; }
+.lab-card .gooey i:nth-child(3) { left: 76%; top: 4%; }
+.lab-card .signal-bars { width: 100%; height: 40px; border: 0; background: transparent; }
+
+/* ------------------------------------------------------------------ */
+/* Responsive + reduced motion                                        */
+/* ------------------------------------------------------------------ */
+@media (max-width: 900px) {
+  .lab-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .lab-grid { grid-template-columns: 1fr; }
+  .signal-bars i:nth-child(even) { display: none; }
+  .studio-process ol { padding-left: 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-badge-dot,
+  .gooey i,
+  .service-marquee-track,
+  .button--orange::after,
+  .plan--beam::before,
+  .lab-card.lab-beam::before,
+  .signal-bars i,
+  .thinking-orb { animation: none !important; }
+  .service-marquee-track { transform: none; }
+  .plan--beam::before,
+  .lab-card.lab-beam::before {
+    background: conic-gradient(from 210deg, transparent 0%, transparent 68%, #ff8c23 82%, #ffd9c7 88%, #ff4d29 94%, transparent 100%);
+  }
+  .questions details[open] summary .icon { animation: none; transform: rotate(45deg); }
+  .studio-process ol::after { transition: none; }
+  .next-steps .check path { transition: none; stroke-dashoffset: 0; }
+  .brief-form.is-sending::after { animation: none; opacity: 1; }
+}
